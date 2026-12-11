@@ -38,6 +38,7 @@ h1 {
 
 .search input {
   flex: 1;
+  min-width: 0;
   padding: 8px;
   font-size: 1rem;
   border: 1px solid #ccc;
@@ -52,23 +53,116 @@ h1 {
   border: none;
   border-radius: 4px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .search button:hover {
   background-color: #1f56b8;
 }
 
-.message {
+.search button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.search .clear-btn {
+  color: #333;
+  background-color: #e0e0e0;
+}
+
+.search .clear-btn:hover {
+  background-color: #cfcfcf;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.message,
+.count,
+.copy-message {
   margin: 16px 0 0;
+}
+
+.message:empty,
+.count:empty,
+.copy-message:empty,
+.pager:empty {
+  display: none;
+}
+
+.count {
+  font-weight: bold;
 }
 
 .result {
   margin-top: 16px;
 }
 
-.result p {
+.result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin: 0 0 8px;
   padding: 12px;
   background-color: #f0f5ff;
   border-radius: 4px;
+}
+
+.result-item p {
+  margin: 0;
+}
+
+.copy-btn {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  font-size: 0.875rem;
+  color: #2d6cdf;
+  background-color: #fff;
+  border: 1px solid #2d6cdf;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background-color: #e8f0fe;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.pager-btn {
+  min-width: 36px;
+  padding: 4px 10px;
+  font-size: 0.875rem;
+  color: #2d6cdf;
+  background-color: #fff;
+  border: 1px solid #2d6cdf;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pager-btn:hover {
+  background-color: #e8f0fe;
+}
+
+.pager-btn:disabled {
+  color: #aaa;
+  background-color: #fff;
+  border-color: #ddd;
+  cursor: default;
+}
+
+.pager-btn.is-current:disabled {
+  color: #fff;
+  background-color: #2d6cdf;
+  border-color: #2d6cdf;
 }

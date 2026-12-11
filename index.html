@@ -13,13 +13,22 @@
 
     <form id="search-form" class="search">
       <label for="zipcode">郵便番号</label>
-      <input type="text" id="zipcode" name="zipcode" inputmode="numeric" maxlength="8" placeholder="例：1000001">
-      <button type="submit">検索</button>
+      <input type="text" id="zipcode" name="zipcode" inputmode="numeric" maxlength="8" placeholder="例：1000001" aria-describedby="zipcode-note">
+      <button type="submit" id="search-btn">検索</button>
+      <button type="button" id="clear-btn" class="clear-btn">クリア</button>
     </form>
+
+    <p id="zipcode-note" class="note">7桁の数字で入力してください（ハイフンあり・なし、全角どちらでも可）</p>
 
     <p id="message" class="message"></p>
 
+    <p id="count" class="count"></p>
+
     <div id="result" class="result"></div>
+
+    <nav id="pager" class="pager"></nav>
+
+    <p id="copy-message" class="copy-message"></p>
   </main>
 </body>
 </html>
