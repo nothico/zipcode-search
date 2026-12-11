@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>郵便番号検索</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <h1>郵便番号検索</h1>
+
+    <form id="search-form" class="search">
+      <label for="zipcode">郵便番号</label>
+      <input type="text" id="zipcode" name="zipcode" inputmode="numeric" maxlength="8" placeholder="例：1000001">
+      <button type="submit">検索</button>
+    </form>
+
+    <p id="message" class="message"></p>
+
+    <div id="result" class="result"></div>
+  </main>
+</body>
+</html>
