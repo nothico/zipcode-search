@@ -80,6 +80,7 @@
       showCount(data.results.length);
       allResults = data.results.slice(0, MAX_RESULTS);
       showPage(1);
+      clearInput(); // 検索できたので入力欄を空にする
 
     } catch (error) {
       // 通信そのものが失敗したとき（ネットが切れているなど）
