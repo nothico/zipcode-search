@@ -19,7 +19,8 @@
   const message = document.getElementById('message'); // エラーなどのメッセージを出す場所
   const count = document.getElementById('count'); // 件数を出す場所
   const result = document.getElementById('result'); // 検索結果を出す場所
-  const pager = document.getElementById('pager'); // ページャーを出す場所
+  const pagerTop = document.getElementById('pager-top'); // ページャーを出す場所（結果の上）
+  const pagerBottom = document.getElementById('pager-bottom'); // ページャーを出す場所（結果の下）
   const copyMessage = document.getElementById('copy-message'); // コピーのメッセージを出す場所
 
 
@@ -164,7 +165,8 @@
     message.textContent = '';
     count.textContent = '';
     result.textContent = '';
-    pager.textContent = '';
+    pagerTop.textContent = '';
+    pagerBottom.textContent = '';
     copyMessage.textContent = '';
     allResults = [];
     currentPage = 1;
@@ -270,10 +272,12 @@
 
 
   // ============================================
-  // ページャーを表示（前へ 1 2 3 4 次へ）
+  // ページャーを表示（結果の上と下の2か所）
   // ============================================
   function showPager() {
-    pager.textContent = '';
+    // 前のページャーを消す
+    pagerTop.textContent = '';
+    pagerBottom.textContent = '';
 
     // 全部で何ページあるか（例：120件なら 120 ÷ 50 = 2.4 → 切り上げて3ページ）
     const totalPages = Math.ceil(allResults.length / PER_PAGE);
@@ -283,8 +287,19 @@
       return;
     }
 
+    // 上と下に、同じページャーをそれぞれ作る
+    buildPager(pagerTop, totalPages);
+    buildPager(pagerBottom, totalPages);
+  }
+
+
+  // ============================================
+  // 指定した場所にページャーのボタンを並べる（前へ 1 2 3 4 次へ）
+  // container：ボタンを並べる場所、totalPages：全部のページ数
+  // ============================================
+  function buildPager(container, totalPages) {
     // 「前へ」ボタン（1ページ目では押せない）
-    pager.appendChild(createPagerButton('前へ', currentPage - 1, currentPage === 1));
+    container.appendChild(createPagerButton('前へ', currentPage - 1, currentPage === 1));
 
     // ページ番号のボタン（今いるページは押せない）
     for (let i = 1; i <= totalPages; i++) {
@@ -292,11 +307,11 @@
       if (i === currentPage) {
         button.classList.add('is-current');
       }
-      pager.appendChild(button);
+      container.appendChild(button);
     }
 
     // 「次へ」ボタン（最後のページでは押せない）
-    pager.appendChild(createPagerButton('次へ', currentPage + 1, currentPage === totalPages));
+    container.appendChild(createPagerButton('次へ', currentPage + 1, currentPage === totalPages));
   }
 
 
