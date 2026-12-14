@@ -57,12 +57,13 @@
       return; // ここで処理を終わる（APIは呼ばない）
     }
 
-    // --- APIを呼ぶ ---
+    // --- 検索中の準備 ---
     // 検索中は検索ボタンを押せないようにする（連打対策）
     searchButton.disabled = true;
     showMessage('検索中...');
 
     try {
+      // --- APIで住所を検索する ---
       const data = await fetchAddress(zipcode);
 
       // statusが200以外なら、API側のエラー
@@ -157,7 +158,7 @@
 
 
   // ============================================
-  // 表示をすべて消す（新しく検索したとき）
+  // 入力欄より下の表示をすべて消す（新しく検索したとき）
   // ============================================
   function clearDisplay() {
     message.textContent = '';
@@ -197,7 +198,7 @@
   function showPage(page) {
     currentPage = page;
 
-    // 表示する範囲（例：2ページ目なら50件目〜99件目）を切り出す
+    // 表示する範囲（例：2ページ目なら51件目〜100件目）を切り出す
     const start = (page - 1) * PER_PAGE;
     const end = start + PER_PAGE;
     showResults(allResults.slice(start, end));
@@ -317,7 +318,7 @@
 
 
   // ============================================
-  // 入力欄の値を消す（クリアボタン）
+  // 入力欄の値を消す（クリアボタン押下時・住所が見つかったとき）
   // ============================================
   function clearInput() {
     zipcodeInput.value = '';
