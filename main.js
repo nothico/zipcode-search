@@ -32,10 +32,42 @@
 
 
   // ============================================
-  // イベントの登録
+  // 初期化の実行
   // ============================================
-  form.addEventListener('submit', handleSearch); // フォーム送信時（検索ボタン・Enterボタン押下時）
-  clearButton.addEventListener('click', clearInput); // クリアボタン押下時
+  init();
+
+
+  // ============================================
+  // 初期化（HTMLの部品がそろっているか確かめて、イベントを登録する）
+  // ============================================
+  function init() {
+    // id と、その id で探した部品の組み合わせ
+    const requiredElements = {
+      'search-form': form,
+      'zipcode': zipcodeInput,
+      'search-btn': searchButton,
+      'clear-btn': clearButton,
+      'message': message,
+      'count': count,
+      'result': result,
+      'pager-top': pagerTop,
+      'pager-bottom': pagerBottom,
+      'copy-message': copyMessage,
+    };
+
+    // 見つからなかった（nullだった）部品の id を集める
+    const missingIds = Object.keys(requiredElements).filter((id) => requiredElements[id] === null);
+
+    // 1つでも見つからなければ、どれがないかをコンソールに出して止める
+    if (missingIds.length > 0) {
+      console.error(`HTMLの部品が見つかりません：${missingIds.join(', ')}`);
+      return;
+    }
+
+    // --- イベントの登録 ---
+    form.addEventListener('submit', handleSearch); // フォーム送信時（検索ボタン・Enterボタン押下時）
+    clearButton.addEventListener('click', clearInput); // クリアボタン押下時
+  }
 
 
   // ============================================
@@ -79,6 +111,18 @@
         return;
       }
 
+      // resultsが配列でなければ、想定外の返事
+      if (!Array.isArray(data.results)) {
+        showMessage('検索結果を正しく受け取れませんでした。');
+        return;
+      }
+
+      // 配列でも0件なら、見つからなかった扱い
+      if (data.results.length === 0) {
+        showMessage('該当する住所が見つかりませんでした。');
+        return;
+      }
+
       // 見つかったので「検索中...」を消して、件数と1ページ目を表示する
       showMessage('');
       showCount(data.results.length);
@@ -87,8 +131,16 @@
       clearInput(); // 検索できたので入力欄を空にする
 
     } catch (error) {
-      // 通信そのものが失敗したとき（ネットが切れているなど）
-      showMessage('通信エラーが発生しました。時間をおいて再度お試しください。');
+      // 原因を調べられるように、エラーの中身をコンソールに出す
+      console.error(error);
+
+      if (error instanceof TypeError) {
+        // 通信そのものが失敗したとき（ネットが切れているなど）
+        showMessage('通信エラーが発生しました。時間をおいて再度お試しください。');
+      } else {
+        // HTTPエラーや、返事がJSONでなかったときなど
+        showMessage('検索結果を正しく受け取れませんでした。');
+      }
 
     } finally {
       // 成功・失敗どちらでも、検索が終わったら検索ボタンを押せる状態に戻す
@@ -152,6 +204,11 @@
   async function fetchAddress(zipcode) {
     // APIにリクエストを送り、返事が来るまで待つ
     const response = await fetch(`https://zipcloud.ibsnet.co.jp/api/search?zipcode=${zipcode}&limit=${API_LIMIT}`);
+
+    // HTTPステータスが正常（200番台）でなければ、エラーとして呼んだ側に知らせる
+    if (!response.ok) {
+      throw new Error(`HTTPエラー：${response.status}`);
+    }
 
     // 返ってきたJSONを、JSで扱えるデータに変換して返す
     return await response.json();
@@ -224,38 +281,47 @@
 
 
   // ============================================
-  // 検索結果を画面に表示（1件ごとにコピーボタンを付ける）
+  // 検索結果を画面に表示
   // ============================================
   function showResults(results) {
     // 前に表示していた結果を消す
     result.textContent = '';
 
+    // 1件ずつ部品を作って、結果を出す場所に追加する
     results.forEach((item) => {
-      // 表示する文字（コピーする文字も同じ）
-      const text = formatAddress(item);
-
-      // 1件分の入れ物（<div>）を作る
-      const row = document.createElement('div');
-      row.className = 'result-item';
-
-      // 郵便番号と住所の<p>を作る
-      const p = document.createElement('p');
-      p.textContent = text;
-
-      // コピーボタンを作る
-      const copyButton = document.createElement('button');
-      copyButton.type = 'button';
-      copyButton.className = 'copy-btn';
-      copyButton.textContent = 'コピー';
-      copyButton.addEventListener('click', () => {
-        copyToClipboard(text);
-      });
-
-      // 入れ物に<p>とボタンを入れて、結果を出す場所に追加する
-      row.appendChild(p);
-      row.appendChild(copyButton);
-      result.appendChild(row);
+      result.appendChild(createResultItem(item));
     });
+  }
+
+
+  // ============================================
+  // 検索結果1件分の部品を作る（住所＋コピーボタン）
+  // ============================================
+  function createResultItem(item) {
+    // 表示する文字（コピーする文字も同じ）
+    const text = formatAddress(item);
+
+    // 1件分の入れ物（<div>）を作る
+    const row = document.createElement('div');
+    row.className = 'result-item';
+
+    // 郵便番号と住所の<p>を作る
+    const p = document.createElement('p');
+    p.textContent = text;
+
+    // コピーボタンを作る
+    const copyButton = document.createElement('button');
+    copyButton.type = 'button';
+    copyButton.className = 'copy-btn';
+    copyButton.textContent = 'コピー';
+    copyButton.addEventListener('click', () => {
+      copyToClipboard(text);
+    });
+
+    // 入れ物に<p>とボタンを入れて返す
+    row.appendChild(p);
+    row.appendChild(copyButton);
+    return row;
   }
 
 
