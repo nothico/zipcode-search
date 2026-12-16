@@ -7,6 +7,8 @@
   const MAX_RESULTS = 200; // 表示する最大件数
   const API_LIMIT = MAX_RESULTS + 1; // APIから取ってくる件数（上限を超えているか判断するため1件多く取る）
   const PER_PAGE = 50; // 1ページに表示する件数
+  const API_BASE_URL = 'https://zipcloud.ibsnet.co.jp/api/search'; // 本番のAPI
+  const STUB_BASE_URL = './stub/'; // debugモードで使うスタブ（テスト用JSON）の置き場所
 
 
   // ============================================
@@ -16,6 +18,7 @@
   const zipcodeInput = document.getElementById('zipcode'); // 郵便番号の入力欄
   const searchButton = document.getElementById('search-btn'); // 検索ボタン
   const clearButton = document.getElementById('clear-btn'); // クリアボタン
+  const debugCheckbox = document.getElementById('debug-mode'); // debugモードのチェックボックス
   const message = document.getElementById('message'); // エラーなどのメッセージを出す場所
   const count = document.getElementById('count'); // 件数を出す場所
   const result = document.getElementById('result'); // 検索結果を出す場所
@@ -47,6 +50,7 @@
       'zipcode': zipcodeInput,
       'search-btn': searchButton,
       'clear-btn': clearButton,
+      'debug-mode': debugCheckbox,
       'message': message,
       'count': count,
       'result': result,
@@ -199,11 +203,26 @@
 
 
   // ============================================
+  // 問い合わせ先のURLを作る（debugモードならスタブ、そうでなければ本番のAPI）
+  // ============================================
+  function createRequestUrl(zipcode) {
+    if (debugCheckbox.checked) {
+      // debugモード：テスト用JSON（例：./stub/0000051.json）
+      console.info(`[debugモード] スタブを使います：${STUB_BASE_URL}${zipcode}.json`);
+      return `${STUB_BASE_URL}${zipcode}.json`;
+    }
+
+    // 本番：zipcloudのAPI
+    return `${API_BASE_URL}?zipcode=${zipcode}&limit=${API_LIMIT}`;
+  }
+
+
+  // ============================================
   // APIで住所を検索
   // ============================================
   async function fetchAddress(zipcode) {
     // APIにリクエストを送り、返事が来るまで待つ
-    const response = await fetch(`https://zipcloud.ibsnet.co.jp/api/search?zipcode=${zipcode}&limit=${API_LIMIT}`);
+    const response = await fetch(createRequestUrl(zipcode));
 
     // HTTPステータスが正常（200番台）でなければ、エラーとして呼んだ側に知らせる
     if (!response.ok) {

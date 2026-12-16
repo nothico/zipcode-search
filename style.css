@@ -80,6 +80,19 @@ h1 {
   color: #666;
 }
 
+.debug {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.debug label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
 .message,
 .count,
 .copy-message {
