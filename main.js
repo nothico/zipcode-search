@@ -7,8 +7,8 @@
   const MAX_RESULTS = 200; // 表示する最大件数
   const API_LIMIT = MAX_RESULTS + 1; // APIから取ってくる件数（上限を超えているか判断するため1件多く取る）
   const PER_PAGE = 50; // 1ページに表示する件数
-  const API_BASE_URL = 'https://zipcloud.ibsnet.co.jp/api/search'; // 本番のAPI
-  const STUB_BASE_URL = './stub/'; // debugモードで使うスタブ（テスト用JSON）の置き場所
+  const API_URL = 'https://zipcloud.ibsnet.co.jp/api/search'; // 本番のAPI
+  const STUB_API_URL = './stub/search.json'; // debugモードで使うスタブのAPI（テスト用JSON）
 
 
   // ============================================
@@ -203,17 +203,19 @@
 
 
   // ============================================
-  // 問い合わせ先のURLを作る（debugモードならスタブ、そうでなければ本番のAPI）
+  // 問い合わせ先のURLを作る
+  // debugモードなら問い合わせ先だけをスタブに入れ替え、パラメータの付け方は本番と同じにする
   // ============================================
   function createRequestUrl(zipcode) {
+    // 問い合わせ先（debugモードならスタブ、そうでなければ本番のAPI）
+    const baseUrl = debugCheckbox.checked ? STUB_API_URL : API_URL;
+
     if (debugCheckbox.checked) {
-      // debugモード：テスト用JSON（例：./stub/0000051.json）
-      console.info(`[debugモード] スタブを使います：${STUB_BASE_URL}${zipcode}.json`);
-      return `${STUB_BASE_URL}${zipcode}.json`;
+      console.info(`[debugモード] スタブを使います：${baseUrl}`);
     }
 
-    // 本番：zipcloudのAPI
-    return `${API_BASE_URL}?zipcode=${zipcode}&limit=${API_LIMIT}`;
+    // パラメータの付け方は、本番もdebugモードも同じ
+    return `${baseUrl}?zipcode=${zipcode}&limit=${API_LIMIT}`;
   }
 
 
