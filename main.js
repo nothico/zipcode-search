@@ -8,8 +8,7 @@
   const API_LIMIT = MAX_RESULTS + 1; // APIから取ってくる件数（上限を超えているか判断するため1件多く取る）
   const PER_PAGE = 50; // 1ページに表示する件数
   const API_URL = 'https://zipcloud.ibsnet.co.jp/api/search'; // 本番のAPI
-  const STUB_API_URL = './stub/search.json'; // debugモードで使うスタブのAPI（テスト用JSON）
-
+  const STUB_API_URL = './search.json'; // debugモードで使うスタブのAPI（テスト用JSON）
 
   // ============================================
   // HTMLからの変数定義
